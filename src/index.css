@@ -58,15 +58,23 @@
     --radius: 0.25rem;
 
     /* ── Sidebar (always dark in both modes) ── */
-    --sidebar-background: 222 47% 9%;
-    --sidebar-foreground: 210 40% 90%;
-    --sidebar-border: 220 30% 15%;
-    --sidebar-accent: 240 62% 26%;
+/* DARK SIDEBAR */
+
+    --sidebar-background: 222 35% 14%;      /* lighter than 9% */
+    --sidebar-foreground: 210 40% 96%;      /* brighter main text */
+
+    --sidebar-border: 220 25% 22%;          /* visible but subtle divider */
+
+    --sidebar-accent: 235 70% 55%;          /* brighter active bg */
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-primary: 240 62% 26%;
+
+    --sidebar-primary: 235 70% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-muted: 220 15% 50%;
-    --sidebar-ring: 240 62% 50%;
+
+    --sidebar-muted: 215 20% 70%;           /* FIX: muted text now readable */
+
+    --sidebar-ring: 235 85% 65%;
+
 
     /* ── Risk Level Colors ── */
     --risk-high: 0 84% 58%;
