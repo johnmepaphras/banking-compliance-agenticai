@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Shield,
@@ -20,52 +20,66 @@ import {
   ChevronRight,
   LogOut,
   X,
+  ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth, canAccess, type NavKey } from "@/hooks/use-auth";
+
+/* ── Role badge colors ── */
+const ROLE_BADGE_STYLES: Record<string, string> = {
+  principal_officer: "bg-primary/20 text-primary dark:bg-primary/30",
+  senior_analyst:    "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+  analyst:           "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+  operations_user:   "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  administrator:     "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+};
 
 /* ── Navigation config ── */
 interface NavChild {
   label: string;
   icon: React.ElementType;
   path: string;
+  navKey: NavKey;
 }
 
 interface NavItem {
   label: string;
   icon: React.ElementType;
   path: string;
+  navKey: NavKey;
   badge?: string | number;
   children?: NavChild[];
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard",                  icon: LayoutDashboard, path: "/" },
-  { label: "AML & Monitoring",           icon: Shield,          path: "/aml",              badge: "12" },
-  { label: "Name Screening",             icon: Search,          path: "/name-screening" },
-  { label: "Risk Rating",                icon: BarChart2,       path: "/risk-rating" },
-  { label: "STR / CTR Filing",           icon: FileText,        path: "/str-ctr" },
-  { label: "KYC & CKYC",                 icon: UserCheck,       path: "/kyc" },
-  { label: "Aadhaar Masking",            icon: Fingerprint,     path: "/aadhaar-masking" },
-  { label: "Insider Trading",            icon: TrendingUp,      path: "/insider-trading" },
+  { label: "Dashboard",         icon: LayoutDashboard, path: "/",               navKey: "dashboard" },
+  { label: "AML & Monitoring",  icon: Shield,          path: "/aml",            navKey: "aml",           badge: "12" },
+  { label: "Name Screening",    icon: Search,          path: "/name-screening", navKey: "name-screening" },
+  { label: "Risk Rating",       icon: BarChart2,       path: "/risk-rating",    navKey: "risk-rating" },
+  { label: "STR / CTR Filing",  icon: FileText,        path: "/str-ctr",        navKey: "str-ctr" },
+  { label: "KYC & CKYC",        icon: UserCheck,       path: "/kyc",            navKey: "kyc" },
+  { label: "Aadhaar Masking",   icon: Fingerprint,     path: "/aadhaar-masking",navKey: "aadhaar-masking" },
+  { label: "Insider Trading",   icon: TrendingUp,      path: "/insider-trading",navKey: "insider-trading" },
   {
     label: "Operations",
     icon: Settings2,
     path: "/operations",
+    navKey: "operations",
     children: [
-      { label: "FATCA / CRS",       icon: Globe,       path: "/operations/fatca" },
-      { label: "NESL (Insolvency)", icon: Database,    path: "/operations/nesl" },
-      { label: "Spend Management",  icon: CreditCard,  path: "/operations/spend" },
+      { label: "FATCA / CRS",       icon: Globe,      path: "/operations/fatca", navKey: "operations" },
+      { label: "NESL (Insolvency)", icon: Database,   path: "/operations/nesl",  navKey: "operations" },
+      { label: "Spend Management",  icon: CreditCard, path: "/operations/spend", navKey: "operations" },
     ],
   },
-  { label: "Customer Onboarding", icon: Users,    path: "/onboarding" },
-  { label: "Audit Logs",          icon: History,  path: "/audit-logs" },
-  { label: "Settings",            icon: Settings, path: "/settings" },
+  { label: "Customer Onboarding", icon: Users,      path: "/onboarding",  navKey: "onboarding" },
+  { label: "Audit Logs",          icon: History,    path: "/audit-logs",  navKey: "audit-logs" },
+  { label: "Settings",            icon: Settings,   path: "/settings",    navKey: "settings" },
+  { label: "Admin Panel",         icon: ShieldAlert,path: "/admin",       navKey: "admin" },
 ];
 
 /* ── Sidebar Item ── */
 interface SidebarItemProps {
   item: NavItem;
-  isCollapsed?: boolean;
   onNavigate?: () => void;
 }
 
@@ -99,7 +113,13 @@ function SidebarItem({ item, onNavigate }: SidebarItemProps) {
               : "text-sidebar-muted hover:bg-white/8 hover:text-sidebar-foreground"
           )}
         >
-          <Icon className={cn("w-4.5 h-4.5 shrink-0", isParentActive ? "text-white" : "text-sidebar-muted group-hover:text-sidebar-foreground")} size={18} />
+          <Icon
+            size={18}
+            className={cn(
+              "shrink-0",
+              isParentActive ? "text-white" : "text-sidebar-muted group-hover:text-sidebar-foreground"
+            )}
+          />
           <span className="flex-1 text-sm font-medium leading-none">{item.label}</span>
           {isOpen ? (
             <ChevronDown size={14} className="shrink-0 opacity-60" />
@@ -125,7 +145,13 @@ function SidebarItem({ item, onNavigate }: SidebarItemProps) {
                       : "text-sidebar-muted hover:bg-white/8 hover:text-sidebar-foreground"
                   )}
                 >
-                  <ChildIcon size={15} className={cn("shrink-0", childActive ? "text-white" : "text-sidebar-muted group-hover:text-sidebar-foreground")} />
+                  <ChildIcon
+                    size={15}
+                    className={cn(
+                      "shrink-0",
+                      childActive ? "text-white" : "text-sidebar-muted group-hover:text-sidebar-foreground"
+                    )}
+                  />
                   <span className="leading-none">{child.label}</span>
                 </Link>
               );
@@ -186,24 +212,47 @@ function SidebarLogo() {
 
 /* ── User Footer ── */
 function SidebarUserFooter() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
+  if (!user) return null;
+
+  const badgeClass = ROLE_BADGE_STYLES[user.role] ?? "bg-primary/20 text-primary";
+
   return (
     <div className="border-t border-sidebar-border p-3">
       <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group">
+        {/* Avatar */}
         <div className="w-8 h-8 gradient-primary rounded-lg flex items-center justify-center text-white text-xs font-black shrink-0">
-          RA
+          {user.initials}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sidebar-foreground text-sm font-semibold leading-none truncate">Rahul Agarwal</p>
-          <p className="text-sidebar-muted text-2xs mt-1 leading-none truncate">Principal Officer</p>
+          <p className="text-sidebar-foreground text-sm font-semibold leading-none truncate">
+            {user.name}
+          </p>
+          <p className={cn("text-2xs mt-1 leading-none truncate font-medium px-1.5 py-0.5 rounded-full inline-block", badgeClass)}>
+            {user.roleLabel}
+          </p>
         </div>
-        <button className="text-sidebar-muted hover:text-destructive transition-colors shrink-0" title="Logout">
+        <button
+          onClick={handleLogout}
+          className="text-sidebar-muted hover:text-destructive transition-colors shrink-0"
+          title="Logout"
+        >
           <LogOut size={15} />
         </button>
       </div>
       {/* Institution badge */}
       <div className="mt-2 mx-2 px-2 py-1.5 rounded bg-white/5 border border-white/10">
         <p className="text-2xs text-sidebar-muted font-medium uppercase tracking-wider leading-none">Institution</p>
-        <p className="text-xs text-sidebar-foreground font-semibold mt-0.5 leading-none truncate">Bajaj Finance — NBFC</p>
+        <p className="text-xs text-sidebar-foreground font-semibold mt-0.5 leading-none truncate">
+          {user.institution} — {user.institutionType}
+        </p>
       </div>
     </div>
   );
@@ -216,7 +265,9 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
-  // Close on ESC
+  const { user } = useAuth();
+
+  /* Close on ESC */
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -224,6 +275,11 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [onClose]);
+
+  /* Filter nav items by role */
+  const visibleItems = NAV_ITEMS.filter((item) =>
+    user ? canAccess(user.role, item.navKey) : false
+  );
 
   return (
     <>
@@ -242,7 +298,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           "fixed top-0 left-0 h-full w-64 z-50 flex flex-col",
           "bg-sidebar border-r border-sidebar-border",
           "transition-transform duration-300 ease-in-out",
-          // Mobile: slide in/out; Desktop: always visible
           isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         )}
       >
@@ -263,7 +318,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto sidebar-scrollbar px-3 py-3 space-y-0.5">
-          {NAV_ITEMS.map((item) => (
+          {visibleItems.map((item) => (
             <SidebarItem key={item.path} item={item} onNavigate={onClose} />
           ))}
         </nav>
