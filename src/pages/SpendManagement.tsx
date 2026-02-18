@@ -1,30 +1,24 @@
-import { ModulePage } from "@/components/ModulePage";
+/* ─────────────────────────────────────────────
+   Spend Management Page
+───────────────────────────────────────────── */
 import { CreditCard } from "lucide-react";
+import { SpendManagementTab } from "@/components/operations/spend/SpendManagementTab";
 
 export default function SpendManagement() {
   return (
-    <ModulePage
-      icon={CreditCard}
-      title="Spend Management"
-      subtitle="Compliance operations expenditure tracking and budget control"
-      phase="Phase 11"
-      description="Tracks and manages all expenditure related to compliance operations including regulatory filing fees, external legal counsel, audit costs, technology subscriptions, and training spend. Provides budget vs. actuals reporting and cost centre allocation for compliance team heads."
-      features={[
-        "Compliance spend budget vs. actuals dashboard by quarter",
-        "Regulatory fee tracking — FIU-IND, SEBI, RBI, IRDAI, CBDT",
-        "External counsel and vendor invoice management",
-        "Cost centre allocation across AML, KYC, Audit, and Ops teams",
-        "Automated spend alerts when budget threshold exceeded",
-        "Annual compliance cost report for Board and Audit Committee",
-        "Integration with ERP/SAP for seamless GL posting",
-        "ROI analysis on technology vs. manual compliance cost savings",
-      ]}
-      stats={[
-        { label: "YTD Spend", value: "₹84L" },
-        { label: "Budget Utilized", value: "68%" },
-        { label: "Open Invoices", value: "12" },
-        { label: "Cost Centres", value: "6" },
-      ]}
-    />
+    <div>
+      <div className="mb-6">
+        <div className="flex items-center gap-3 mb-1">
+          <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center shrink-0">
+            <CreditCard size={18} className="text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl font-black text-foreground tracking-tight">Spend Management</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">Enterprise-wide compliance spend · Budget vs Actuals · Cost Centre Allocation</p>
+          </div>
+        </div>
+      </div>
+      <SpendManagementTab />
+    </div>
   );
 }
