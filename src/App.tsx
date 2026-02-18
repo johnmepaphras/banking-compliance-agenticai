@@ -2,10 +2,12 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ThemeProvider } from "@/hooks/use-theme";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { AppLayout } from "@/components/layout/AppLayout";
 
+import LoginPage from "./pages/LoginPage";
 import Index from "./pages/Index";
 import AMLMonitoring from "./pages/AMLMonitoring";
 import NameScreening from "./pages/NameScreening";
@@ -24,6 +26,84 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+/* ── Protected Route wrapper ── */
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center animate-pulse">
+            <span className="text-white font-black text-sm">N</span>
+          </div>
+          <p className="text-muted-foreground text-sm">Loading NiyamIQ…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return <>{children}</>;
+}
+
+/* ── Guest-only Route (redirect to / if already authed) ── */
+function GuestOnly({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return null;
+  if (isAuthenticated) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+/* ── App Routes (inside BrowserRouter + AuthProvider) ── */
+function AppRoutes() {
+  return (
+    <Routes>
+      {/* Public route */}
+      <Route
+        path="/login"
+        element={
+          <GuestOnly>
+            <LoginPage />
+          </GuestOnly>
+        }
+      />
+
+      {/* Protected routes */}
+      <Route
+        path="/*"
+        element={
+          <RequireAuth>
+            <AppLayout>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/aml" element={<AMLMonitoring />} />
+                <Route path="/name-screening" element={<NameScreening />} />
+                <Route path="/risk-rating" element={<RiskRating />} />
+                <Route path="/str-ctr" element={<STRFiling />} />
+                <Route path="/kyc" element={<KYC />} />
+                <Route path="/aadhaar-masking" element={<AadhaarMasking />} />
+                <Route path="/insider-trading" element={<InsiderTrading />} />
+                <Route path="/operations/fatca" element={<FATCA />} />
+                <Route path="/operations/nesl" element={<NESL />} />
+                <Route path="/operations/spend" element={<SpendManagement />} />
+                <Route path="/onboarding" element={<CustomerOnboarding />} />
+                <Route path="/audit-logs" element={<AuditLogs />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </AppLayout>
+          </RequireAuth>
+        }
+      />
+    </Routes>
+  );
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -31,25 +111,9 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <AppLayout>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/aml" element={<AMLMonitoring />} />
-              <Route path="/name-screening" element={<NameScreening />} />
-              <Route path="/risk-rating" element={<RiskRating />} />
-              <Route path="/str-ctr" element={<STRFiling />} />
-              <Route path="/kyc" element={<KYC />} />
-              <Route path="/aadhaar-masking" element={<AadhaarMasking />} />
-              <Route path="/insider-trading" element={<InsiderTrading />} />
-              <Route path="/operations/fatca" element={<FATCA />} />
-              <Route path="/operations/nesl" element={<NESL />} />
-              <Route path="/operations/spend" element={<SpendManagement />} />
-              <Route path="/onboarding" element={<CustomerOnboarding />} />
-              <Route path="/audit-logs" element={<AuditLogs />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </AppLayout>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
     </ThemeProvider>
