@@ -1,105 +1,263 @@
+/* ============================================================
+   NiyamIQ Design System — Global Styles
+   Primary: #1A1A6E (deep indigo)  |  Accent: #EC5B13 (orange)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
+/* ── Light Mode Variables ── */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Core background & text */
+    --background: 0 11% 97%;
+    --foreground: 222 47% 11%;
 
+    /* Cards & surfaces */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 222 47% 11%;
+    --surface: 0 0% 100%;
+    --surface-elevated: 210 20% 98%;
+    --surface-border: 214 32% 91%;
 
+    /* Popover */
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Brand Primary — Deep Indigo #1A1A6E */
+    --primary: 240 62% 26%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 240 55% 38%;
+    --primary-muted: 240 40% 94%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Brand Accent — Orange #EC5B13 */
+    --accent: 22 83% 49%;
+    --accent-foreground: 0 0% 100%;
+    --accent-muted: 22 83% 95%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Secondary */
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Muted */
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Destructive */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    /* Borders & Inputs */
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 240 62% 26%;
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;
 
-    --sidebar-background: 0 0% 98%;
+    /* ── Sidebar (always dark in both modes) ── */
+    --sidebar-background: 222 47% 9%;
+    --sidebar-foreground: 210 40% 90%;
+    --sidebar-border: 220 30% 15%;
+    --sidebar-accent: 240 62% 26%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-primary: 240 62% 26%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-muted: 220 15% 50%;
+    --sidebar-ring: 240 62% 50%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    /* ── Risk Level Colors ── */
+    --risk-high: 0 84% 58%;
+    --risk-high-bg: 0 86% 97%;
+    --risk-medium: 30 95% 52%;
+    --risk-medium-bg: 33 100% 96%;
+    --risk-low: 217 91% 58%;
+    --risk-low-bg: 214 100% 97%;
+    --risk-clear: 142 76% 34%;
+    --risk-clear-bg: 138 76% 97%;
 
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* ── Status Colors ── */
+    --status-active: 142 76% 34%;
+    --status-warning: 38 92% 50%;
+    --status-error: 0 84% 58%;
+    --status-info: 217 91% 58%;
   }
 
+  /* ── Dark Mode Variables ── */
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Core background & text */
+    --background: 222 47% 9%;
+    --foreground: 210 40% 92%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    /* Cards & surfaces */
+    --card: 222 35% 13%;
+    --card-foreground: 210 40% 92%;
+    --surface: 222 35% 13%;
+    --surface-elevated: 222 30% 17%;
+    --surface-border: 220 20% 20%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    /* Popover */
+    --popover: 222 35% 13%;
+    --popover-foreground: 210 40% 92%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    /* Brand Primary — brighter in dark mode */
+    --primary: 240 70% 65%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 240 70% 75%;
+    --primary-muted: 240 30% 20%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    /* Brand Accent */
+    --accent: 22 83% 55%;
+    --accent-foreground: 0 0% 100%;
+    --accent-muted: 22 40% 18%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    /* Secondary */
+    --secondary: 222 30% 20%;
+    --secondary-foreground: 210 40% 92%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    /* Muted */
+    --muted: 222 30% 18%;
+    --muted-foreground: 215 20% 58%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    /* Destructive */
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    /* Borders & Inputs */
+    --border: 220 20% 20%;
+    --input: 220 20% 20%;
+    --ring: 240 70% 65%;
+
+    /* ── Sidebar (darker in dark mode) ── */
+    --sidebar-background: 222 60% 6%;
+    --sidebar-foreground: 210 40% 80%;
+    --sidebar-border: 220 30% 10%;
+    --sidebar-accent: 240 62% 26%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-primary: 240 70% 65%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-muted: 220 15% 40%;
+    --sidebar-ring: 240 70% 65%;
+
+    /* ── Risk Level Colors (dark) ── */
+    --risk-high: 0 84% 62%;
+    --risk-high-bg: 0 50% 14%;
+    --risk-medium: 30 95% 57%;
+    --risk-medium-bg: 30 50% 14%;
+    --risk-low: 217 91% 62%;
+    --risk-low-bg: 217 50% 14%;
+    --risk-clear: 142 76% 42%;
+    --risk-clear-bg: 142 40% 12%;
+
+    /* ── Status Colors (dark) ── */
+    --status-active: 142 76% 42%;
+    --status-warning: 38 92% 55%;
+    --status-error: 0 84% 62%;
+    --status-info: 217 91% 62%;
   }
 }
 
+/* ── Base Styles ── */
 @layer base {
   * {
     @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     @apply bg-background text-foreground;
+    font-family: 'Inter', 'Public Sans', system-ui, sans-serif;
+    font-feature-settings: "cv11", "ss01";
   }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Public Sans', 'Inter', system-ui, sans-serif;
+    @apply font-semibold tracking-tight;
+  }
+}
+
+/* ── Custom Scrollbar ── */
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+
+  .sidebar-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--sidebar-border)) transparent;
+  }
+  .sidebar-scrollbar::-webkit-scrollbar { width: 3px; }
+  .sidebar-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-scrollbar::-webkit-scrollbar-thumb { background: hsl(var(--sidebar-border)); border-radius: 2px; }
+
+  /* ── Risk badge utilities ── */
+  .badge-risk-high   { @apply bg-risk-high-bg text-risk-high border border-risk-high/25 font-semibold; }
+  .badge-risk-medium { @apply bg-risk-medium-bg text-risk-medium border border-risk-medium/25 font-semibold; }
+  .badge-risk-low    { @apply bg-risk-low-bg text-risk-low border border-risk-low/25 font-semibold; }
+  .badge-risk-clear  { @apply bg-risk-clear-bg text-risk-clear border border-risk-clear/25 font-semibold; }
+
+  /* ── Card styles ── */
+  .niyam-card {
+    @apply bg-card border border-border rounded-lg shadow-card;
+  }
+
+  /* ── Brand gradients ── */
+  .gradient-primary {
+    background: linear-gradient(135deg, hsl(240 62% 26%) 0%, hsl(240 55% 38%) 100%);
+  }
+  .gradient-accent {
+    background: linear-gradient(135deg, hsl(22 83% 49%) 0%, hsl(30 90% 55%) 100%);
+  }
+  .gradient-sidebar-active {
+    background: linear-gradient(90deg, hsl(240 62% 26%) 0%, hsl(240 55% 38%) 100%);
+  }
+
+  /* ── Timeline connector ── */
+  .timeline-connector::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 1.5rem;
+    bottom: -1.5rem;
+    width: 2px;
+    background: hsl(var(--border));
+  }
+
+  /* ── High risk pulse ── */
+  .high-risk-pulse {
+    animation: pulse-glow-high 2s ease-in-out infinite;
+  }
+
+  /* ── Fade in ── */
+  .animate-fade-in {
+    animation: fade-in 0.2s ease-out;
+  }
+}
+
+/* ── Custom keyframes ── */
+@keyframes pulse-glow-high {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(0 84% 60% / 0.4); }
+  50%       { box-shadow: 0 0 0 5px hsl(0 84% 60% / 0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
 }
