@@ -8,7 +8,6 @@ import {
   AlertTriangle, CheckCircle2, Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AppLayout } from "@/components/layout/AppLayout";
 import { TradeMonitoringTab } from "@/components/insider/TradeMonitoringTab";
 import { DesignatedPersonsTab } from "@/components/insider/DesignatedPersonsTab";
 import { UPSICalendarTab } from "@/components/insider/UPSICalendarTab";
@@ -30,7 +29,7 @@ export default function InsiderTrading() {
   const [tab, setTab] = useState<TabId>("trades");
 
   return (
-    <AppLayout>
+    <div>
       {/* ── Page Header ── */}
       <div className="mb-6">
         <div className="flex items-start justify-between flex-wrap gap-3">
@@ -120,6 +119,6 @@ export default function InsiderTrading() {
         {tab === "rfi"      && <DepositoryRFITab />}
         {tab === "alerts"   && <PITAlertsTab />}
       </div>
-    </AppLayout>
+    </div>
   );
 }
