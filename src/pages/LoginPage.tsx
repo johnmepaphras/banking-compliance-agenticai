@@ -1,35 +1,8 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Shield, Loader2, AlertCircle, ChevronRight } from "lucide-react";
-import { useAuth, MOCK_USERS } from "@/hooks/use-auth";
+import { Eye, EyeOff, Shield, Loader2, AlertCircle } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
-
-/* ── Credential helper shown only in dev ── */
-function DevCredentialHint() {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-800/40 dark:bg-amber-900/20 text-xs">
-      <button
-        onClick={() => setOpen((p) => !p)}
-        className="w-full flex items-center justify-between px-3 py-2 text-amber-700 dark:text-amber-400 font-medium"
-      >
-        <span>🔑 Dev Test Credentials</span>
-        <ChevronRight size={13} className={cn("transition-transform", open && "rotate-90")} />
-      </button>
-      {open && (
-        <div className="border-t border-amber-200 dark:border-amber-800/40 px-3 py-2 space-y-1.5">
-          {MOCK_USERS.map((u) => (
-            <div key={u.id} className="flex items-center justify-between gap-2">
-              <span className="text-amber-800 dark:text-amber-300 font-semibold w-36 truncate">{u.roleLabel}</span>
-              <span className="text-amber-700 dark:text-amber-400 truncate flex-1">{u.email}</span>
-              <span className="font-mono text-amber-900 dark:text-amber-200 bg-amber-100 dark:bg-amber-800/40 px-1 rounded">{u.password}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -267,9 +240,6 @@ export default function LoginPage() {
               Contact your administrator
             </button>
           </p>
-
-          {/* Dev credentials */}
-          <DevCredentialHint />
         </div>
       </div>
     </div>
