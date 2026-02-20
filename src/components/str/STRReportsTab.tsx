@@ -11,6 +11,7 @@ import {
   CheckCircle2, Clock, AlertTriangle, Send,
 } from "lucide-react";
 import { STR_REPORTS, STR_CUSTOMERS, STRReport, STRStatus } from "./str-data";
+import { DataTableWrapper } from "@/components/ui/data-table-wrapper";
 
 const statusStyle: Record<STRStatus, string> = {
   Draft: "bg-muted text-muted-foreground border-border",
@@ -277,6 +278,8 @@ export function STRReportsTab() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [showForm, setShowForm] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filtered = STR_REPORTS.filter(r => {
     const q = search.toLowerCase();
@@ -285,6 +288,11 @@ export function STRReportsTab() {
       (r.id.toLowerCase().includes(q) || r.customerName.toLowerCase().includes(q) || r.triggeredFrom.toLowerCase().includes(q))
     );
   });
+
+  const paginated = React.useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, currentPage, pageSize]);
 
   if (showForm) return <CreateSTRForm onClose={() => setShowForm(false)} />;
 
@@ -322,6 +330,21 @@ export function STRReportsTab() {
       {/* Table */}
       <Card>
         <CardContent className="p-0">
+          <DataTableWrapper
+            isEmpty={filtered.length === 0}
+            totalItems={filtered.length}
+            currentPage={currentPage}
+            pageSize={pageSize}
+            totalPages={Math.ceil(filtered.length / pageSize)}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            showExport={true}
+            showPrint={true}
+            emptyTitle="No STR reports found"
+            emptyDescription="Try adjusting your filters or search terms."
+            onExportCsv={() => alert("Exporting STR Reports CSV")}
+            onExportPdf={() => alert("Exporting STR Reports PDF")}
+          >
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50">
@@ -339,7 +362,7 @@ export function STRReportsTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(r => (
+              {paginated.map(r => (
                 <TableRow key={r.id} className="hover:bg-muted/30 transition-colors">
                   <TableCell className="text-xs font-mono font-semibold text-primary">{r.id}</TableCell>
                   <TableCell>
@@ -367,9 +390,7 @@ export function STRReportsTab() {
               ))}
             </TableBody>
           </Table>
-          {filtered.length === 0 && (
-            <div className="py-12 text-center text-muted-foreground text-sm">No STR reports match your search.</div>
-          )}
+          </DataTableWrapper>
         </CardContent>
       </Card>
     </div>

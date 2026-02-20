@@ -1,212 +1,166 @@
-/* ─────────────────────────────────────────────
-   Watchlist Management Tab
-───────────────────────────────────────────── */
-import { useState } from "react";
-import {
-  RefreshCw, CheckCircle2, AlertTriangle, Database,
-  ToggleLeft, ToggleRight, ExternalLink, Upload,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { WATCHLISTS, CATEGORY_STYLES, type Watchlist } from "./screening-data";
+import React, { useState } from "react";
+import { RefreshCw, CheckCircle2, AlertTriangle, Database, ToggleLeft, ToggleRight, ExternalLink, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { WATCHLISTS, Watchlist, CATEGORY_STYLES } from "./screening-data";
 
-type CatFilter = "All" | "Sanctions" | "PEP" | "Regulatory" | "Enforcement";
+type CatFilter = "All" | "Sanctions" | "Regulatory" | "PEP" | "Enforcement" | "Reputational" | "EDD";
 
 const FEED_BADGE: Record<string, string> = {
-  Auto:   "bg-risk-clear-bg text-risk-clear border-risk-clear/25",
-  Manual: "bg-risk-low-bg text-risk-low border-risk-low/25",
+  "Auto":   "bg-green-50 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-400 dark:border-green-800",
+  "Auto (World-Check)": "bg-green-50 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-400 dark:border-green-800",
+  "AI-Powered": "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-800",
+  "Manual": "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800",
 };
 
 export function WatchlistManagementTab() {
   const [lists, setLists] = useState<Watchlist[]>(WATCHLISTS);
   const [catFilter, setCatFilter] = useState<CatFilter>("All");
+  
+  const [confirmModal, setConfirmModal] = useState<{isOpen: boolean; watchlistId: string | null; currentStatus: string | null}>({isOpen: false, watchlistId: null, currentStatus: null});
 
-  const toggle = (id: string) =>
-    setLists((prev) =>
-      prev.map((w) => w.id === id ? { ...w, status: w.status === "Active" ? "Inactive" : "Active" } : w)
-    );
+  const handleToggleClick = (id: string, currentStatus: string) => {
+    setConfirmModal({isOpen: true, watchlistId: id, currentStatus});
+  };
+
+  const executeToggle = () => {
+    if (confirmModal.watchlistId) {
+      setLists((prev) =>
+        prev.map((w) => w.id === confirmModal.watchlistId ? { ...w, status: w.status === "Active" ? "Inactive" : "Active" } : w)
+      );
+    }
+  };
 
   const visible = lists.filter((w) => catFilter === "All" || w.category === catFilter);
 
-  const catCounts = {
-    All: lists.length,
-    Sanctions: lists.filter((w) => w.category === "Sanctions").length,
-    PEP: lists.filter((w) => w.category === "PEP").length,
-    Regulatory: lists.filter((w) => w.category === "Regulatory").length,
-    Enforcement: lists.filter((w) => w.category === "Enforcement").length,
+  const getIsStale = (lastUpdated: string) => {
+    return lastUpdated.includes("days ago") && parseInt(lastUpdated) > 7;
   };
 
-  const totalRecords = lists.reduce((a, w) => a + w.totalRecords, 0);
-  const activeCount  = lists.filter((w) => w.status === "Active").length;
-
   return (
-    <div className="space-y-5">
-      {/* Summary strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {[
-          { label: "Total Watchlists",  value: lists.length,    sub: `${activeCount} active` },
-          { label: "Total Records",     value: totalRecords.toLocaleString("en-IN"), sub: "Across all lists" },
-          { label: "Auto-Feed Lists",   value: lists.filter((w) => w.feedType === "Auto").length, sub: "API / Scheduled sync" },
-          { label: "Last Global Sync",  value: "Today, 05:00 AM", sub: "Interpol — most recent" },
-        ].map((s) => (
-          <div key={s.label} className="bg-card border border-border rounded-xl px-4 py-3">
-            <p className="text-2xs text-muted-foreground font-medium">{s.label}</p>
-            <p className="text-xl font-black text-foreground mt-0.5">{s.value}</p>
-            <p className="text-2xs text-muted-foreground mt-0.5">{s.sub}</p>
-          </div>
-        ))}
+    <div className="space-y-6">
+      {/* Header Summary */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-foreground">127 Active Watchlists across 6 Categories</h2>
+          <p className="text-sm text-muted-foreground mt-1">Last global sync: {new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>
+        </div>
+        <Button className="bg-[#1A1A6E] hover:bg-[#1A1A6E]/90 text-white">
+          Request New Watchlist
+        </Button>
       </div>
 
-      {/* Filter + actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Category filter tabs */}
-        <div className="flex items-center gap-1 bg-muted/50 border border-border rounded-lg p-1">
-          {(["All", "Sanctions", "PEP", "Regulatory", "Enforcement"] as CatFilter[]).map((f) => (
-            <button
-              key={f}
-              onClick={() => setCatFilter(f)}
-              className={cn(
-                "px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap",
-                catFilter === f
-                  ? "bg-card border border-border text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {f}
-              <span className="ml-1 text-muted-foreground">({catCounts[f]})</span>
-            </button>
-          ))}
+      {/* Filters and Actions */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="flex flex-wrap items-center gap-2 bg-muted/50 border border-border rounded-lg p-1">
+          {(["All", "Sanctions", "Regulatory", "PEP", "Enforcement", "Reputational", "EDD"] as CatFilter[]).map((f) => {
+            const count = f === "All" ? lists.length : lists.filter(l => l.category === f).length;
+            return (
+              <button
+                key={f}
+                onClick={() => setCatFilter(f)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${catFilter === f ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                {f} <span className="opacity-60 ml-1">({count})</span>
+              </button>
+            )
+          })}
         </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            <Upload size={13} /> Upload Manual List
-          </button>
-          <button className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            <RefreshCw size={13} /> Sync All Feeds
-          </button>
+        
+        <div className="flex gap-2 shrink-0">
+          <Button variant="outline" size="sm"><Upload className="w-4 h-4 mr-2"/> Upload Manual List</Button>
+          <Button variant="outline" size="sm"><RefreshCw className="w-4 h-4 mr-2"/> Sync All Feeds</Button>
         </div>
       </div>
 
-      {/* Watchlists table */}
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      {/* Table */}
+      <Card className="border-border">
         <div className="overflow-x-auto">
-          <table className="w-full text-left min-w-[900px]">
-            <thead>
-              <tr className="bg-muted/50 border-b border-border">
-                {[
-                  "Watchlist Name",
-                  "Category",
-                  "Source / Provider",
-                  "Last Updated",
-                  "Total Records",
-                  "Feed Type",
-                  "Status",
-                  "Toggle",
-                ].map((h) => (
-                  <th key={h} className="px-4 py-3 text-2xs font-bold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+          <Table className="min-w-[1000px]">
+            <TableHeader>
+              <TableRow className="bg-muted/50">
+                <TableHead className="text-xs font-semibold">Watchlist Name</TableHead>
+                <TableHead className="text-xs font-semibold">Category</TableHead>
+                <TableHead className="text-xs font-semibold">Source / Provider</TableHead>
+                <TableHead className="text-xs font-semibold">Geography</TableHead>
+                <TableHead className="text-xs font-semibold">Total Records</TableHead>
+                <TableHead className="text-xs font-semibold">Last Updated</TableHead>
+                <TableHead className="text-xs font-semibold">Feed Type</TableHead>
+                <TableHead className="text-xs font-semibold">Status</TableHead>
+                <TableHead className="text-xs font-semibold text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {visible.map((wl) => (
-                <tr key={wl.id} className="hover:bg-muted/20 transition-colors group">
-                  {/* Name */}
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-primary-muted flex items-center justify-center shrink-0">
-                        <Database size={12} className="text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-foreground leading-tight">{wl.name}</p>
-                        <p className="text-2xs text-muted-foreground mt-0.5">{wl.subType}</p>
-                      </div>
+                <TableRow key={wl.id} className="hover:bg-muted/30">
+                  <TableCell className="font-semibold text-sm">
+                    {wl.name}
+                    <div className="text-[10px] text-muted-foreground font-normal mt-0.5 flex items-center gap-1 cursor-pointer hover:text-primary">
+                      <ExternalLink className="w-3 h-3" /> View Records Sample
                     </div>
-                  </td>
-
-                  {/* Category */}
-                  <td className="px-4 py-3.5">
-                    <span className={cn("text-2xs font-bold px-2 py-0.5 rounded-full border", CATEGORY_STYLES[wl.category])}>
+                  </TableCell>
+                  <TableCell>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${CATEGORY_STYLES[wl.category]}`}>
                       {wl.category}
                     </span>
-                  </td>
-
-                  {/* Source */}
-                  <td className="px-4 py-3.5">
-                    <p className="text-xs text-muted-foreground max-w-[180px] leading-relaxed">{wl.source}</p>
-                  </td>
-
-                  {/* Last Updated */}
-                  <td className="px-4 py-3.5">
-                    <p className="text-xs text-foreground font-medium whitespace-nowrap">{wl.lastUpdated.split(",")[0]}</p>
-                    <p className="text-2xs text-muted-foreground">{wl.updateFrequency}</p>
-                  </td>
-
-                  {/* Records */}
-                  <td className="px-4 py-3.5">
-                    <span className="text-xs font-bold text-foreground tabular-nums">
-                      {wl.totalRecords.toLocaleString("en-IN")}
-                    </span>
-                  </td>
-
-                  {/* Feed type */}
-                  <td className="px-4 py-3.5">
-                    <span className={cn("text-2xs font-bold px-2 py-0.5 rounded-full border", FEED_BADGE[wl.feedType])}>
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{wl.source}</TableCell>
+                  <TableCell className="text-xs">{wl.geography}</TableCell>
+                  <TableCell className="text-xs font-bold">{wl.totalRecords}</TableCell>
+                  <TableCell>
+                    <p className={`text-xs font-semibold ${getIsStale(wl.lastUpdated) ? 'text-red-600' : 'text-foreground'}`}>
+                      {wl.lastUpdated}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">{wl.updateFreq}</p>
+                  </TableCell>
+                  <TableCell>
+                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${FEED_BADGE[wl.feedType] || FEED_BADGE["Manual"]}`}>
                       {wl.feedType}
                     </span>
-                  </td>
-
-                  {/* Status */}
-                  <td className="px-4 py-3.5">
+                  </TableCell>
+                  <TableCell>
                     <div className="flex items-center gap-1.5">
-                      {wl.status === "Active"
-                        ? <CheckCircle2 size={13} className="text-status-active" />
-                        : <AlertTriangle size={13} className="text-muted-foreground" />}
-                      <span className={cn(
-                        "text-xs font-semibold",
-                        wl.status === "Active" ? "text-status-active" : "text-muted-foreground"
-                      )}>
+                      {wl.status === "Active" ? <CheckCircle2 className="w-3.5 h-3.5 text-green-500" /> : <AlertTriangle className="w-3.5 h-3.5 text-muted-foreground" />}
+                      <span className={`text-xs font-semibold ${wl.status === "Active" ? "text-green-600 dark:text-green-500" : "text-muted-foreground"}`}>
                         {wl.status}
                       </span>
                     </div>
-                  </td>
-
-                  {/* Toggle */}
-                  <td className="px-4 py-3.5">
-                    <button onClick={() => toggle(wl.id)} title={`${wl.status === "Active" ? "Disable" : "Enable"}`}>
-                      {wl.status === "Active"
-                        ? <ToggleRight size={24} className="text-status-active hover:text-muted-foreground transition-colors" />
-                        : <ToggleLeft  size={24} className="text-muted-foreground hover:text-status-active transition-colors" />}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <button 
+                      onClick={() => handleToggleClick(wl.id, wl.status)} 
+                      title={`${wl.status === "Active" ? "Disable Watchlist" : "Enable Watchlist"}`}
+                      className="inline-block align-middle"
+                    >
+                      {wl.status === "Active" ? (
+                        <ToggleRight size={32} className="text-green-500 hover:text-green-600 transition-colors" />
+                      ) : (
+                        <ToggleLeft size={32} className="text-muted-foreground hover:text-foreground transition-colors" />
+                      )}
                     </button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
+      </Card>
 
-        <div className="px-5 py-3 border-t border-border bg-muted/20 flex items-center justify-between flex-wrap gap-2">
-          <span className="text-2xs text-muted-foreground">
-            {visible.length} watchlists · {totalRecords.toLocaleString("en-IN")} total records ·
-            Sources: MHA · UN · US Treasury · RBI · SEBI · IRDAI · NHB · Refinitiv · Interpol
-          </span>
-          <button className="flex items-center gap-1 text-xs text-primary font-semibold hover:underline">
-            <ExternalLink size={12} /> View Regulatory Sources
-          </button>
-        </div>
-      </div>
-
-      {/* Info box */}
-      <div className="p-4 bg-primary-muted border border-primary/20 rounded-xl">
-        <p className="text-xs font-bold text-primary mb-1">Screenzaa™ Intelligence Engine</p>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          NiyamIQ's proprietary screening engine applies <strong className="text-foreground">multi-lingual phonetic matching</strong> (Soundex, NYSIIS, Double Metaphone), 
-          <strong className="text-foreground"> transliteration normalisation</strong> for Devanagari / Arabic / Chinese scripts, and 
-          <strong className="text-foreground"> alias resolution</strong> across all 11 watchlists simultaneously. 
-          FATF Recommendation 6 (Targeted Financial Sanctions) and RBI AML/CFT Master Direction 2016 compliant.
-        </p>
-      </div>
+      <ConfirmModal 
+          isOpen={confirmModal.isOpen} 
+          onClose={() => setConfirmModal({isOpen: false, watchlistId: null, currentStatus: null})}
+          onConfirm={executeToggle}
+          title={confirmModal.currentStatus === 'Active' ? "Disable Watchlist?" : "Enable Watchlist?"}
+          description={
+              confirmModal.currentStatus === 'Active' 
+                ? "Disabling this watchlist will immediately stop all ongoing and ad-hoc screening against it across all institution segments. This action is audit-logged and requires Principal Officer privileges."
+                : "Enabling this watchlist will include it in the next ongoing screening batch and make it available for ad-hoc screening. This action is audit-logged."
+          }
+          variant={confirmModal.currentStatus === 'Active' ? "destructive" : "default"}
+          confirmText={confirmModal.currentStatus === 'Active' ? "Disable" : "Enable"}
+      />
     </div>
   );
 }

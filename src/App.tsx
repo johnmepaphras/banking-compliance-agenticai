@@ -22,6 +22,7 @@ import SpendManagement from "./pages/SpendManagement";
 import CustomerOnboarding from "./pages/CustomerOnboarding";
 import AuditLogs from "./pages/AuditLogs";
 import SettingsPage from "./pages/SettingsPage";
+import AdminPanel from "./pages/AdminPanel";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -94,6 +95,7 @@ function AppRoutes() {
                 <Route path="/onboarding" element={<CustomerOnboarding />} />
                 <Route path="/audit-logs" element={<AuditLogs />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/admin" element={<AdminPanel />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </AppLayout>

@@ -107,7 +107,7 @@ function SidebarItem({ item, onNavigate }: SidebarItemProps) {
         <button
           onClick={() => setIsOpen((p) => !p)}
           className={cn(
-            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all duration-150 group",
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all duration-150 group md:justify-center xl:justify-start",
             isParentActive
               ? "bg-sidebar-accent text-white"
               : "text-sidebar-muted hover:bg-white/8 hover:text-sidebar-foreground"
@@ -120,11 +120,11 @@ function SidebarItem({ item, onNavigate }: SidebarItemProps) {
               isParentActive ? "text-white" : "text-sidebar-muted group-hover:text-sidebar-foreground"
             )}
           />
-          <span className="flex-1 text-sm font-medium leading-none">{item.label}</span>
+          <span className="flex-1 text-sm font-medium leading-none md:hidden xl:block truncate">{item.label}</span>
           {isOpen ? (
-            <ChevronDown size={14} className="shrink-0 opacity-60" />
+            <ChevronDown size={14} className="shrink-0 opacity-60 md:hidden xl:block" />
           ) : (
-            <ChevronRight size={14} className="shrink-0 opacity-60" />
+            <ChevronRight size={14} className="shrink-0 opacity-60 md:hidden xl:block" />
           )}
         </button>
 
@@ -152,7 +152,7 @@ function SidebarItem({ item, onNavigate }: SidebarItemProps) {
                       childActive ? "text-white" : "text-sidebar-muted group-hover:text-sidebar-foreground"
                     )}
                   />
-                  <span className="leading-none">{child.label}</span>
+                  <span className="leading-none md:hidden xl:block truncate">{child.label}</span>
                 </Link>
               );
             })}
@@ -167,7 +167,7 @@ function SidebarItem({ item, onNavigate }: SidebarItemProps) {
       to={item.path}
       onClick={onNavigate}
       className={cn(
-        "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group",
+        "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group md:justify-center xl:justify-start",
         isActive
           ? "gradient-sidebar-active text-white shadow-sm shadow-primary/30"
           : "text-sidebar-muted hover:bg-white/8 hover:text-sidebar-foreground"
@@ -197,7 +197,7 @@ function SidebarLogo() {
       <div className="w-9 h-9 gradient-primary rounded-lg flex items-center justify-center shrink-0 shadow-primary">
         <Shield size={18} className="text-white" />
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 md:hidden xl:block">
         <div className="flex items-baseline gap-0.5">
           <span className="text-white font-black text-lg leading-none tracking-tight">Niyam</span>
           <span className="text-accent font-black text-lg leading-none tracking-tight">IQ</span>
@@ -231,7 +231,7 @@ function SidebarUserFooter() {
         <div className="w-8 h-8 gradient-primary rounded-lg flex items-center justify-center text-white text-xs font-black shrink-0">
           {user.initials}
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 md:hidden xl:block">
           <p className="text-sidebar-foreground text-sm font-semibold leading-none truncate">
             {user.name}
           </p>
@@ -241,14 +241,14 @@ function SidebarUserFooter() {
         </div>
         <button
           onClick={handleLogout}
-          className="text-sidebar-muted hover:text-destructive transition-colors shrink-0"
+          className="text-sidebar-muted hover:text-destructive transition-colors shrink-0 md:hidden xl:block"
           title="Logout"
         >
           <LogOut size={15} />
         </button>
       </div>
       {/* Institution badge */}
-      <div className="mt-2 mx-2 px-2 py-1.5 rounded bg-white/5 border border-white/10">
+      <div className="mt-2 mx-2 px-2 py-1.5 rounded bg-white/5 border border-white/10 md:hidden xl:block">
         <p className="text-2xs text-sidebar-muted font-medium uppercase tracking-wider leading-none">Institution</p>
         <p className="text-xs text-sidebar-foreground font-semibold mt-0.5 leading-none truncate">
           {user.institution} — {user.institutionType}
@@ -295,7 +295,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Sidebar panel */}
       <aside
         className={cn(
-          "fixed top-0 left-0 h-full w-64 z-50 flex flex-col",
+          "fixed top-0 left-0 h-full w-64 md:w-20 xl:w-64 z-50 flex flex-col group/sidebar overflow-hidden print:hidden",
           "bg-sidebar border-r border-sidebar-border",
           "transition-transform duration-300 ease-in-out",
           isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"

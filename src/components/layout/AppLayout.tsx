@@ -38,7 +38,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main content — offset by sidebar on desktop */}
-      <div className="flex-1 flex flex-col min-w-0 md:ml-64">
+        <div className="flex-1 flex flex-col min-w-0 md:ml-20 xl:ml-64 print:ml-0 transition-all duration-300">
         {/* Topbar */}
         <Topbar title={title} onMenuClick={() => setSidebarOpen(true)} />
 
