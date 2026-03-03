@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,10 +8,159 @@ import {
 } from "@/components/ui/table";
 import {
   FileText, Plus, Search, Eye, ChevronDown, ChevronUp, X,
-  CheckCircle2, Clock, AlertTriangle, Send,
+  CheckCircle2, Clock, AlertTriangle, Send, Activity,
+  Zap, Shield, Globe, Users, Database, 
+  Cpu, Loader2, ArrowRight,
+  ExternalLink,
 } from "lucide-react";
 import { STR_REPORTS, STR_CUSTOMERS, STRReport, STRStatus } from "./str-data";
 import { DataTableWrapper } from "@/components/ui/data-table-wrapper";
+
+interface LiveSTRReport {
+  transaction_id: string;
+  customer_name: string;
+  customer_cif: string;
+  alert_type: string;
+  amount: number;
+  currency: string;
+  risk_score: number;
+  risk_level: string;
+  status: string;
+  last_updated: string;
+  investigation_summary: string;
+  str_report: string;
+  alert_id: string;
+  assigned_to: { name: string; initials: string };
+}
+
+function AgentSwarmLoader({ activeStep }: { activeStep: number }) {
+  const agents = [
+    { id: "kyc", name: "KYC Agent", icon: Users },
+    { id: "txn", name: "TXN Agent", icon: Database },
+    { id: "san", name: "Sanctions", icon: Shield },
+    { id: "net", name: "Network", icon: Globe },
+    { id: "risk", name: "Risk Fusion", icon: Zap },
+    { id: "beh", name: "Behavioral", icon: Search },
+    { id: "gen", name: "STR Generator", icon: Cpu },
+  ];
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3 p-4 bg-muted/20 rounded-xl border border-dashed border-border mb-6">
+      {agents.map((agent, i) => {
+        const isActive = activeStep >= i;
+        const isCurrent = activeStep === i;
+        const Icon = agent.icon;
+        
+        return (
+          <div key={agent.id} className="relative group">
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-500 border-2 ${
+              isCurrent 
+                ? "border-primary bg-primary/10 shadow-[0_0_15px_rgba(var(--primary),0.3)] animate-pulse" 
+                : isActive 
+                  ? "border-[hsl(var(--risk-clear))] bg-[hsl(var(--risk-clear-bg))] shadow-sm"
+                  : "border-border bg-card text-muted-foreground opacity-50"
+            }`}>
+              <Icon className={`w-6 h-6 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
+              {isCurrent && (
+                <div className="absolute -top-1 -right-1">
+                  <span className="relative flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                  </span>
+                </div>
+              )}
+            </div>
+            <p className={`text-[10px] mt-1.5 font-bold text-center transition-opacity duration-300 ${isActive ? "opacity-100" : "opacity-40"}`}>
+              {agent.name}
+            </p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function LiveReportCard({ report }: { report: LiveSTRReport }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  return (
+    <Card className="overflow-hidden border-border bg-card hover:border-primary/30 transition-all group animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className={`h-1 w-full ${
+        report.risk_level === "High" || report.risk_level === "Critical" ? "bg-destructive" : report.risk_level === "Med" ? "bg-[hsl(var(--risk-medium))]" : "bg-[hsl(var(--risk-clear))]"
+      }`} />
+      <CardHeader className="p-4 flex flex-row items-center justify-between space-y-0 pb-2">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="text-[10px] uppercase font-black tracking-widest border-primary/20 bg-primary/5 text-primary">
+              {report.alert_id}
+            </Badge>
+            <Badge className={`${
+              report.risk_level === "High" || report.risk_level === "Critical" ? "bg-destructive/10 text-destructive border-destructive/20" : 
+              report.risk_level === "Med" ? "bg-[hsl(var(--risk-medium-bg))] text-[hsl(var(--risk-medium))] border-[hsl(var(--risk-medium)/0.2)]" : 
+              "bg-[hsl(var(--risk-clear-bg))] text-[hsl(var(--risk-clear))] border-[hsl(var(--risk-clear)/0.2)]"
+            } text-[10px] uppercase font-black px-1.5 py-0`}>
+              {report.risk_level} Risk ({report.risk_score})
+            </Badge>
+          </div>
+          <CardTitle className="text-sm font-black flex items-center gap-2">
+            {report.customer_name}
+            <span className="text-[10px] font-medium text-muted-foreground px-1.5 py-0.5 rounded bg-muted">
+              {report.customer_cif}
+            </span>
+          </CardTitle>
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <p className="text-sm font-black text-foreground">
+            {report.currency} {report.amount.toLocaleString()}
+          </p>
+          <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">
+            {report.alert_type}
+          </p>
+        </div>
+      </CardHeader>
+      <CardContent className="p-4 pt-0 space-y-3">
+        <div className="p-3 rounded-lg bg-muted/40 border border-border/50 text-xs text-muted-foreground leading-relaxed italic line-clamp-2">
+          "{report.investigation_summary}"
+        </div>
+        
+        {isExpanded && (
+          <div className="p-3 rounded-lg bg-black/5 dark:bg-black/40 border border-border font-mono text-[10px] whitespace-pre-wrap animate-in zoom-in-95 duration-300 max-h-48 overflow-y-auto">
+            {report.str_report}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between pt-1">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full gradient-primary flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
+              {report.assigned_to.initials}
+            </div>
+            <div className="flex flex-col">
+              <p className="text-[10px] font-medium text-muted-foreground leading-none">
+                Assigned to
+              </p>
+              <p className="text-[10px] text-foreground font-bold">{report.assigned_to.name}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="h-7 text-[10px] font-bold uppercase tracking-tight gap-1 hover:text-primary transition-colors"
+            >
+              {isExpanded ? <ChevronUp className="w-3 h-3" /> : <Eye className="w-3 h-3" />} 
+              {isExpanded ? "Hide" : "Review"}
+            </Button>
+            <Button size="sm" className="h-7 text-[10px] font-bold uppercase tracking-tight gap-1 gradient-primary text-white border-0 shadow-sm">
+              <Send className="w-3 h-3" /> File STR
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 
 const statusStyle: Record<STRStatus, string> = {
   Draft: "bg-muted text-muted-foreground border-border",
@@ -280,6 +429,90 @@ export function STRReportsTab() {
   const [showForm, setShowForm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  
+  // Streaming states
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [liveReports, setLiveReports] = useState<LiveSTRReport[]>([]);
+  const [activeStep, setActiveStep] = useState(-1);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const stopStreaming = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setIsStreaming(false);
+    setActiveStep(-1);
+  };
+
+  const startStreaming = async () => {
+    if (isStreaming) {
+      stopStreaming();
+      return;
+    }
+    
+    setIsStreaming(true);
+    // setLiveReports([]); // Keep existing reports when resuming/restarting? 
+    // User probably wants to keep them, but if they want to clear they have the clear button.
+    setActiveStep(0);
+    
+    abortControllerRef.current = new AbortController();
+    
+    try {
+      const response = await fetch("https://str-api.nomospro.in/api/stream", {
+        signal: abortControllerRef.current.signal
+      });
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+
+      if (!reader) return;
+
+      let buffer = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        
+        // Handle chunks
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            try {
+              const data = JSON.parse(line.replace("data: ", ""));
+              
+              // Simulate agent processing steps before adding report
+              for (let step = 0; step < 7; step++) {
+                if (abortControllerRef.current?.signal.aborted) return;
+                setActiveStep(step);
+                await new Promise(resolve => setTimeout(resolve, 300));
+              }
+              
+              if (abortControllerRef.current?.signal.aborted) return;
+              setLiveReports(prev => [data, ...prev]);
+              setActiveStep(-1);
+            } catch (e) {
+              if (abortControllerRef.current?.signal.aborted) return;
+              console.error("Error parsing stream chunk", e);
+            }
+          }
+        }
+      }
+    } catch (error: any) {
+      if (error.name === "AbortError") {
+        console.log("Stream monitoring stopped by user");
+        return;
+      }
+      console.error("Streaming error", error);
+    } finally {
+      setIsStreaming(false);
+      setActiveStep(-1);
+      abortControllerRef.current = null;
+    }
+  };
 
   const filtered = STR_REPORTS.filter(r => {
     const q = search.toLowerCase();
@@ -322,10 +555,74 @@ export function STRReportsTab() {
             </button>
           ))}
         </div>
-        <Button size="sm" onClick={() => setShowForm(true)} className="text-xs gradient-primary text-white border-0">
-          <Plus className="w-3.5 h-3.5 mr-1" /> Create New STR
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button 
+            size="sm" 
+            variant={isStreaming ? "destructive" : "outline"}
+            onClick={startStreaming} 
+            className={`text-xs gap-1.5 font-bold ${!isStreaming ? "border-primary/30 hover:bg-primary/5 hover:text-primary" : "animate-pulse"}`}
+          >
+            {isStreaming ? (
+              <X className="w-3.5 h-3.5" />
+            ) : (
+              <Activity className="w-3.5 h-3.5 text-primary" />
+            )}
+            {isStreaming ? "Stop Monitoring" : "Live Stream Monitoring"}
+          </Button>
+          <Button size="sm" onClick={() => setShowForm(true)} className="text-xs gradient-primary text-white border-0">
+            <Plus className="w-3.5 h-3.5 mr-1" /> Create New STR
+          </Button>
+        </div>
       </div>
+
+      {/* Live Stream Section */}
+      {(isStreaming || liveReports.length > 0) && (
+        <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-700">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(var(--primary),0.5)]" />
+              <h3 className="text-sm font-black uppercase tracking-tight text-foreground">Live Monitoring Stream</h3>
+              <Badge variant="secondary" className="text-[10px] font-bold">
+                {liveReports.length} Reports Detected
+              </Badge>
+            </div>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => setLiveReports([])} 
+              className="text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-destructive"
+              disabled={isStreaming}
+            >
+              Clear Stream
+            </Button>
+          </div>
+          
+          {activeStep !== -1 && (
+            <AgentSwarmLoader activeStep={activeStep} />
+          )}
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {liveReports.map((report, idx) => (
+              <LiveReportCard key={`${report.alert_id}-${idx}`} report={report} />
+            ))}
+          </div>
+          
+          <div className="flex items-center gap-4 py-2">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50 italic">
+              End of Live Stream
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
+          </div>
+        </div>
+      )}
+
+      {/* Historical Table */}
+      <div className="flex items-center gap-2 mb-2">
+        <FileText className="w-4 h-4 text-muted-foreground" />
+        <h3 className="text-sm font-black uppercase tracking-tight text-muted-foreground">STR Repository / Filing History</h3>
+      </div>
+
 
       {/* Table */}
       <Card>
