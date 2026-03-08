@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth, canAccess, type NavKey } from "@/hooks/use-auth";
+import logoImage from "@/assets/logo.png";
 
 /* ── Role badge colors ── */
 const ROLE_BADGE_STYLES: Record<string, string> = {
