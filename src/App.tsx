@@ -33,12 +33,11 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   if (isLoading) {
+    const logo = new URL("@/assets/logo.png", import.meta.url).href;
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center animate-pulse">
-            <span className="text-white font-black text-sm">N</span>
-          </div>
+          <img src={logo} alt="NiyamIQ Logo" className="w-10 h-10 rounded-xl animate-pulse" />
           <p className="text-muted-foreground text-sm">Loading NiyamIQ…</p>
         </div>
       </div>
