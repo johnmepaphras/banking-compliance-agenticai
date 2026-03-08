@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { ThemeProvider } from "@/hooks/use-theme";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { AppLayout } from "@/components/layout/AppLayout";
+import logoImage from "@/assets/logo.png";
 
 import LoginPage from "./pages/LoginPage";
 import Index from "./pages/Index";
@@ -36,9 +37,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center animate-pulse">
-            <span className="text-white font-black text-sm">N</span>
-          </div>
+          <img src={logoImage} alt="NiyamIQ Logo" className="w-10 h-10 rounded-xl animate-pulse" />
           <p className="text-muted-foreground text-sm">Loading NiyamIQ…</p>
         </div>
       </div>

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth, canAccess, type NavKey } from "@/hooks/use-auth";
+import logoImage from "@/assets/logo.png";
 
 /* ── Role badge colors ── */
 const ROLE_BADGE_STYLES: Record<string, string> = {
@@ -194,9 +195,7 @@ function SidebarItem({ item, onNavigate }: SidebarItemProps) {
 function SidebarLogo() {
   return (
     <div className="flex items-center gap-3 px-4 py-4">
-      <div className="w-9 h-9 gradient-primary rounded-lg flex items-center justify-center shrink-0 shadow-primary">
-        <Shield size={18} className="text-white" />
-      </div>
+      <img src={logoImage} alt="NiyamIQ Logo" className="w-9 h-9 shrink-0" />
       <div className="min-w-0 md:hidden xl:block">
         <div className="flex items-baseline gap-0.5">
           <span className="text-white font-black text-lg leading-none tracking-tight">Niyam</span>
