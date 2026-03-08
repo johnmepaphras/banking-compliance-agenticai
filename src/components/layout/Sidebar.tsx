@@ -193,10 +193,9 @@ function SidebarItem({ item, onNavigate }: SidebarItemProps) {
 
 /* ── Sidebar Logo ── */
 function SidebarLogo() {
-  const logo = new URL("@/assets/logo.png", import.meta.url).href;
   return (
     <div className="flex items-center gap-3 px-4 py-4">
-      <img src={logo} alt="NiyamIQ Logo" className="w-9 h-9 shrink-0" />
+      <img src={logoImage} alt="NiyamIQ Logo" className="w-9 h-9 shrink-0" />
       <div className="min-w-0 md:hidden xl:block">
         <div className="flex items-baseline gap-0.5">
           <span className="text-white font-black text-lg leading-none tracking-tight">Niyam</span>
